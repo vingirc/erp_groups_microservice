@@ -119,39 +119,5 @@ export class GroupsController {
         return this.groupsService.getUserGroups(effectiveUserId);
     }
 
-    @Get('mine')
-    async getMyGroups(@Headers('x-user-id') userId: string) {
-        console.log('[groups] getMyGroups called with userId:', userId);
-        
-        if (!userId) {
-            return { statusCode: 401, intOpCode: 'SxER401', data: [{ error: 'No se proporcionó ID de usuario' }] };
-        }
 
-        const supabase = this.groupsService.getSupabaseClient();
-        console.log('[groups] Fetching user permissions for:', userId);
-        
-        const { data: userData, error: userError } = await supabase
-            .from('usuarios')
-            .select('permisos_globales')
-            .eq('id', userId)
-            .single();
-
-        console.log('[groups] User data:', userData, 'error:', userError);
-
-        if (userError || !userData) {
-            console.log('[groups] No user data found, using getUserGroups');
-            return this.groupsService.getUserGroups(userId);
-        }
-
-        const permisos = userData.permisos_globales || [];
-        console.log('[groups] User permissions:', permisos);
-        
-        if (permisos.includes('all')) {
-            console.log('[groups] User has all permissions, returning all groups');
-            return this.groupsService.findAll();
-        }
-
-        console.log('[groups] User does not have all permissions, returning user groups');
-        return this.groupsService.getUserGroups(userId);
-    }
 }
